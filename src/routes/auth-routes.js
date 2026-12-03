@@ -1,10 +1,32 @@
 import { Router } from 'express';
-import { register,login,me } from '../controllers/auth-controller.js';
+import passport, { isGoogleOAuthConfigured } from '../config/passport.js';
+import { me, logout } from '../controllers/auth-controller.js';
 import { authenticate } from '../middleware/auth.js';
-import { requireFields } from '../middleware/validate.js';
 import { asyncHandler } from '../utils/async-handler.js';
-const router=Router();
-router.post('/register',requireFields(['name','email','password']),asyncHandler(register));
-router.post('/login',requireFields(['email','password']),asyncHandler(login));
-router.get('/me',authenticate,asyncHandler(me));
+import { ApiError } from '../utils/api-error.js';
+import { env } from '../config/env.js';
+
+const router = Router();
+
+router.get('/google', (req, res, next) => {
+  if (!isGoogleOAuthConfigured()) return next(new ApiError(503, 'Google OAuth belum dikonfigurasi. Isi GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET.'));
+  passport.authenticate('google', { scope: ['profile', 'email'], session: true })(req, res, next);
+});
+
+router.get('/google/callback', (req, res, next) => {
+  if (!isGoogleOAuthConfigured()) return next(new ApiError(503, 'Google OAuth belum dikonfigurasi.'));
+  passport.authenticate('google', {
+    failureRedirect: `${env.frontendUrl.replace(/\/$/, '')}/?auth=failed`,
+    failureMessage: true,
+  })(req, res, () => {
+    req.session.save((error) => {
+      if (error) return next(error);
+      res.redirect(`${env.frontendUrl.replace(/\/$/, '')}/admin`);
+    });
+  });
+});
+
+router.get('/me', authenticate, asyncHandler(me));
+router.post('/logout', asyncHandler(logout));
+
 export default router;
