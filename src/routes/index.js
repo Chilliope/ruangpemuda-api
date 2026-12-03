@@ -7,8 +7,9 @@ import adminRoutes from './admin-routes.js';
 
 const router = Router();
 router.use('/auth', authRoutes);
+// Register specific organization paths before /organizations/:slug.
+router.use('/organizations', organizationRoutes);
 router.use('/', publicRoutes);
 router.use('/', articleRoutes);
-router.use('/organizations', organizationRoutes);
 router.use('/admin', adminRoutes);
 export default router;
