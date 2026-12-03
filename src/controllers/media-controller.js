@@ -45,6 +45,14 @@ async function getAdminScope(user) {
   return ids;
 }
 
+
+export async function listMediaDepartments(req, res) {
+  const rows = req.user.platformRole === 'super_admin'
+    ? await Database.query('SELECT id, name, organization_id FROM departments WHERE is_active = 1 ORDER BY name')
+    : await Database.query('SELECT d.id, d.name, d.organization_id FROM admin_departments ad JOIN departments d ON d.id = ad.department_id WHERE ad.user_id = ? AND d.is_active = 1 ORDER BY d.name', [req.user.id]);
+  res.json({ success: true, data: rows });
+}
+
 export async function listExternalMedia(req, res) {
   const type = req.query.type ? String(req.query.type) : '';
   if (type && !allowedTypes.has(type)) throw new ApiError(422, 'Jenis media tidak valid.');
