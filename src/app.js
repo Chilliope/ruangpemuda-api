@@ -1,0 +1,10 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { env } from './config/env.js';
+const app=express();
+app.disable('x-powered-by'); app.use(helmet());
+app.use(cors({origin:env.corsOrigin.split(',').map(x=>x.trim()),credentials:true}));
+app.use(express.json({limit:'1mb'}));
+app.get('/health',(req,res)=>res.json({success:true,service:env.appName,status:'ok',timestamp:new Date().toISOString()}));
+export default app;
