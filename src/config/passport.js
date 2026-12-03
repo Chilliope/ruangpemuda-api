@@ -51,6 +51,12 @@ export function configurePassport() {
           }
         }
 
+        const isBootstrapAdmin = env.bootstrapSuperAdminEmail && email === env.bootstrapSuperAdminEmail;
+        if (isBootstrapAdmin && user.get('platform_role') !== 'super_admin') {
+          await User.update(user.get('id'), { platform_role: 'super_admin' });
+          user = await User.find(user.get('id'));
+        }
+
         if (user.get('status') !== 'active') {
           return done(null, false, { message: 'Akun ini sedang dinonaktifkan.' });
         }
