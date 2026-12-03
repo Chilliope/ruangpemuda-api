@@ -24,7 +24,7 @@ Login hanya melalui Google:
 - `GET /api/v1/auth/me` mengembalikan akun aktif.
 - `POST /api/v1/auth/logout` mencabut session dan menghapus cookie.
 
-Cookie bernama `rp.sid` (dapat diubah melalui env) memakai HttpOnly, rolling expiration, dan masa berlaku default 30 hari. Session disimpan di tabel MySQL `sessions` yang dibuat otomatis oleh express-mysql-session. Browser harus mengirim request dengan `credentials: 'include'`.
+Cookie bernama `rp.sid` (dapat diubah melalui env) memakai HttpOnly, rolling expiration, dan masa berlaku default 30 hari. Request mutasi browser juga memeriksa header Origin terhadap `APP_CORS_ORIGIN`. Session disimpan di tabel MySQL `sessions` yang dibuat otomatis oleh express-mysql-session. Browser harus mengirim request dengan `credentials: 'include'`.
 
 Jika frontend dan API berada di site berbeda, atur `SESSION_COOKIE_SAME_SITE=none` dan `SESSION_COOKIE_SECURE=true`, gunakan HTTPS, dan pastikan `APP_CORS_ORIGIN` berisi origin frontend yang tepat. Untuk localhost, gunakan `lax` dan `secure=false`.
 
@@ -62,6 +62,7 @@ Semua endpoint menggunakan prefix `/api/v1`.
 | POST | /admin/departments | Super Admin |
 | GET | /admin/users | Super Admin |
 | PATCH | /admin/users/:id/role | Super Admin |
+| GET | /admin/members?organization_id=ID | Super Admin |
 | PATCH | /admin/members/:userId/departments | Super Admin |
 | GET | /admin/comments | Super Admin |
 | PATCH | /admin/comments/:id/moderate | Super Admin |
@@ -81,7 +82,9 @@ Seeder `npm run seed` aman dijalankan berulang kali untuk kategori dan tag. Sete
 
 ## Catatan implementasi
 - Endpoint registrasi email/password dan login password dihapus dari route publik; Google OAuth menjadi satu-satunya metode login.
+- Endpoint komentar, like, dan pencatatan share tersedia untuk pengguna yang sudah login; daftar komentar publik dapat dibaca tanpa login.
+- Super Admin dapat membuat bidang, memberi role admin kepada akun Google yang sudah terdaftar, menetapkan bidang admin, serta menetapkan bidang anggota aktif.
 - Role platform dan status keanggotaan organisasi tetap konsep terpisah.
-- Dashboard frontend sudah memiliki kerangka modul publikasi, agenda, galeri, dokumen, komentar, anggota/bidang, dan administrator. Endpoint CRUD/moderasi/unggah serta migration domain tersebut masih tahap berikutnya.
+- Dashboard frontend sudah memiliki kerangka modul publikasi, agenda, galeri, dokumen, komentar, anggota/bidang, dan administrator. Fondasi schema, autentikasi, komentar/interaksi, dan manajemen bidang/admin sudah tersedia. CRUD penuh konten, upload storage, dan analitik dashboard masih tahap berikutnya.
 - Seeder awal tersedia untuk kategori dan tag dan bersifat idempotent.
 - Uji migration pada database development sebelum menjalankan di production.
