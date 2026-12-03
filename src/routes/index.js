@@ -13,6 +13,6 @@ router.use('/organizations', organizationRoutes);
 router.use('/', publicRoutes);
 router.use('/', articleRoutes);
 router.use('/', engagementRoutes);
-router.use('/admin', adminRoutes);
 router.use('/admin/media', mediaRoutes);
+router.use('/admin', adminRoutes);
 export default router;
