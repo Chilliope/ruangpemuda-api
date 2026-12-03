@@ -1,3 +1,5 @@
+import { env } from '../config/env.js';
+
 export async function me(req, res) {
   res.json({ success: true, data: { user: req.user } });
 }
@@ -8,11 +10,11 @@ export async function logout(req, res, next) {
     if (logoutError) return next(logoutError);
     req.session.destroy((sessionError) => {
       if (sessionError) return next(sessionError);
-      res.clearCookie(process.env.SESSION_COOKIE_NAME || 'rp.sid', {
+      res.clearCookie(env.session.cookieName, {
         httpOnly: true,
-        secure: process.env.SESSION_COOKIE_SECURE === 'true' || process.env.APP_ENV === 'production',
-        sameSite: process.env.SESSION_COOKIE_SAME_SITE || 'lax',
-        domain: process.env.SESSION_COOKIE_DOMAIN || undefined,
+        secure: env.session.secure,
+        sameSite: env.session.sameSite,
+        domain: env.session.domain,
         path: '/',
       });
       res.json({ success: true, message: 'Logged out.' });
