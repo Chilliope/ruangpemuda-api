@@ -80,21 +80,20 @@ export async function createExternalMedia(req, res) {
   const url = parseExternalUrl(req.body.file_url);
   if (!fileName || fileName.length > 255) throw new ApiError(422, 'Nama media wajib diisi (maksimal 255 karakter).');
   if (!allowedTypes.has(mediaType)) throw new ApiError(422, 'Jenis media harus image atau document.');
-  if (altText.length > 255 || mimeType.length > 120) throw new ApiError(422, 'Metadata media terlalu panjang.');
+  if (altText.length > 255 || mimeType.length > 120 || url.toString().length > 700) throw new ApiError(422, 'Metadata media terlalu panjang.');
   const scope = await getAdminScope(req.user);
   const departmentId = req.body.department_id ? Number(req.body.department_id) : null;
   if (departmentId !== null && (!Number.isSafeInteger(departmentId) || departmentId < 1)) throw new ApiError(422, 'Bidang tidak valid.');
   if (scope && (!departmentId || !scope.includes(departmentId))) throw new ApiError(403, 'Pilih bidang yang ditugaskan kepada akun admin.');
-  if (departmentId !== null) {
-    const department = await Database.query('SELECT id, organization_id FROM departments WHERE id = ? AND is_active = 1 LIMIT 1', [departmentId]);
-    if (!department[0]) throw new ApiError(422, 'Bidang tidak ditemukan atau tidak aktif.');
-  }
-  const organizationId = req.body.organization_id ? Number(req.body.organization_id) : null;
-  if (organizationId !== null && (!Number.isSafeInteger(organizationId) || organizationId < 1)) throw new ApiError(422, 'Organisasi tidak valid.');
+  if (departmentId === null) throw new ApiError(422, 'Setiap media harus dikaitkan dengan bidang pengunggah.');
+  const departmentRows = await Database.query('SELECT id, organization_id FROM departments WHERE id = ? AND is_active = 1 LIMIT 1', [departmentId]);
+  if (!departmentRows[0]) throw new ApiError(422, 'Bidang tidak ditemukan atau tidak aktif.');
+  const organizationId = Number(departmentRows[0].organization_id);
+  if (req.body.organization_id && Number(req.body.organization_id) !== organizationId) throw new ApiError(422, 'Bidang dan organisasi tidak cocok.');
   const provider = getProvider(url.hostname);
   const embedUrl = getEmbedUrl(url, mediaType);
   const result = await Database.execute(
-    'INSERT INTO media (organization_id, department_id, uploaded_by, file_name, file_url, provider, media_type, embed_url, mime_type, file_size, alt_text) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    'INSERT INTO media (organization_id, department_id, uploaded_by, file_name, file_url, provider, media_type, embed_url, mime_type, file_size, alt_text, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'published\')',
     [organizationId, departmentId, req.user.id, fileName, url.toString(), provider, mediaType, embedUrl, mimeType || null, null, altText || null],
   );
   const rows = await Database.query(
@@ -116,4 +115,17 @@ export async function deleteExternalMedia(req, res) {
   }
   await Database.execute('DELETE FROM media WHERE id = ?', [id]);
   res.json({ success: true, message: 'Tautan media berhasil dihapus.' });
+}
+
+export async function listPublicMedia(req, res) {
+  const type = req.query.type ? String(req.query.type) : '';
+  if (type && !allowedTypes.has(type)) throw new ApiError(422, 'Jenis media tidak valid.');
+  const conditions = ["m.status = 'published'", "o.status = 'verified'"];
+  const params = [];
+  if (type) { conditions.push('m.media_type = ?'); params.push(type); }
+  const rows = await Database.query(
+    `SELECT m.id, m.file_name, m.file_url, m.provider, m.media_type, m.embed_url, m.alt_text, m.created_at, d.name AS department_name, u.name AS uploader_name FROM media m JOIN organizations o ON o.id = m.organization_id JOIN users u ON u.id = m.uploaded_by JOIN departments d ON d.id = m.department_id WHERE ${conditions.join(' AND ')} ORDER BY m.created_at DESC LIMIT 60`,
+    params,
+  );
+  res.json({ success: true, data: rows });
 }
