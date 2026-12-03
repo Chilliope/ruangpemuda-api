@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import passport, { isGoogleOAuthConfigured } from '../config/passport.js';
-import { me, logout } from '../controllers/auth-controller.js';
+import { me, updateProfile, logout } from '../controllers/auth-controller.js';
 import { authenticate } from '../middleware/auth.js';
 import { asyncHandler } from '../utils/async-handler.js';
 import { ApiError } from '../utils/api-error.js';
@@ -27,6 +27,7 @@ router.get('/google/callback', (req, res, next) => {
 });
 
 router.get('/me', authenticate, asyncHandler(me));
+router.patch('/profile', authenticate, asyncHandler(updateProfile));
 router.post('/logout', asyncHandler(logout));
 
 export default router;
