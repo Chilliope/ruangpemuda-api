@@ -20,7 +20,7 @@ app.use(cors({
 app.use((req, res, next) => {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
   const origin = req.get('origin');
-  if (!origin || !trustedOrigins.includes(origin)) {
+  if (origin && !trustedOrigins.includes(origin)) {
     return res.status(403).json({ success: false, message: 'Untrusted request origin.' });
   }
   next();
