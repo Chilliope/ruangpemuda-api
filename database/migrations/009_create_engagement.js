@@ -1,41 +1,10 @@
-export async function up(Schema) {
+export async function up() {
   return [
-    Schema.create('comments', (t) => {
-      t.id();
-      t.bigInteger('user_id').unsigned().notNullable();
-      t.string('content_type', 30).notNullable();
-      t.bigInteger('content_id').unsigned().notNullable();
-      t.bigInteger('parent_id').unsigned().nullable();
-      t.text('body').notNullable();
-      t.string('status', 20).notNullable().default('visible');
-      t.timestamps();
-      t.foreign('user_id').references('id').on('users').onDelete('CASCADE').onUpdate('CASCADE');
-      t.foreign('parent_id').references('id').on('comments').onDelete('CASCADE').onUpdate('CASCADE');
-      t.index(['content_type', 'content_id', 'status']);
-    }),
-    Schema.create('likes', (t) => {
-      t.id();
-      t.bigInteger('user_id').unsigned().notNullable();
-      t.string('content_type', 30).notNullable();
-      t.bigInteger('content_id').unsigned().notNullable();
-      t.timestamps();
-      t.unique(['user_id', 'content_type', 'content_id']);
-      t.index(['content_type', 'content_id']);
-      t.foreign('user_id').references('id').on('users').onDelete('CASCADE').onUpdate('CASCADE');
-    }),
-    Schema.create('shares', (t) => {
-      t.id();
-      t.bigInteger('user_id').unsigned().nullable();
-      t.string('content_type', 30).notNullable();
-      t.bigInteger('content_id').unsigned().notNullable();
-      t.string('platform', 30).nullable();
-      t.timestamp('shared_at').notNullable().defaultTo(Schema.raw('CURRENT_TIMESTAMP'));
-      t.foreign('user_id').references('id').on('users').onDelete('SET NULL').onUpdate('CASCADE');
-      t.index(['content_type', 'content_id']);
-    }),
+    `CREATE TABLE comments (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, user_id BIGINT UNSIGNED NOT NULL, content_type VARCHAR(30) NOT NULL, content_id BIGINT UNSIGNED NOT NULL, parent_id BIGINT UNSIGNED NULL, body TEXT NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'visible', created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, CONSTRAINT comments_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE, CONSTRAINT comments_parent_fk FOREIGN KEY (parent_id) REFERENCES comments(id) ON DELETE CASCADE ON UPDATE CASCADE, INDEX comments_content_status_index (content_type, content_id, status))`,
+    `CREATE TABLE likes (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, user_id BIGINT UNSIGNED NOT NULL, content_type VARCHAR(30) NOT NULL, content_id BIGINT UNSIGNED NOT NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, UNIQUE KEY likes_user_content_unique (user_id, content_type, content_id), INDEX likes_content_index (content_type, content_id), CONSTRAINT likes_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE)`,
+    `CREATE TABLE shares (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, user_id BIGINT UNSIGNED NULL, content_type VARCHAR(30) NOT NULL, content_id BIGINT UNSIGNED NOT NULL, platform VARCHAR(30) NULL, shared_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT shares_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE, INDEX shares_content_index (content_type, content_id))`,
   ];
 }
-
-export async function down(Schema) {
-  return [Schema.drop('shares'), Schema.drop('likes'), Schema.drop('comments')];
+export async function down() {
+  return ['DROP TABLE IF EXISTS shares', 'DROP TABLE IF EXISTS likes', 'DROP TABLE IF EXISTS comments'];
 }
