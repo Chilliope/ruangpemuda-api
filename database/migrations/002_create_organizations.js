@@ -16,15 +16,14 @@ export async function up(Schema) {
       table.timestamps();
     }),
     Schema.create('organization_members', table => {
-      table.id();
       table.bigInteger('organization_id').unsigned().notNullable();
       table.bigInteger('user_id').unsigned().notNullable();
       table.string('role', 30).notNullable().default('contributor');
       table.string('status', 20).notNullable().default('pending');
       table.timestamps();
+      table.primary(['organization_id', 'user_id']);
       table.foreign('organization_id').references('id').on('organizations').onDelete('CASCADE').onUpdate('CASCADE');
       table.foreign('user_id').references('id').on('users').onDelete('CASCADE').onUpdate('CASCADE');
-      table.unique(['organization_id', 'user_id']);
     }),
   ];
 }
