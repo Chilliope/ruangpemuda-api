@@ -1,5 +1,6 @@
 import { connectDatabase, closeDatabase } from '../../src/config/database.js';
 import { Database } from 'schemakit';
+import { env } from '../../src/config/env.js';
 
 const categories = [
   ['Gerakan', 'gerakan', 'Aksi, advokasi, dan inisiatif anak muda.'],
@@ -31,6 +32,23 @@ async function seed() {
         [name, slug],
       );
     }
+
+    if (env.bootstrapSuperAdminEmail) {
+      const admins = await Database.query(
+        "SELECT id FROM users WHERE email = ? AND platform_role = 'super_admin' LIMIT 1",
+        [env.bootstrapSuperAdminEmail],
+      );
+      if (admins[0]) {
+        await Database.execute(
+          "INSERT INTO organizations (name, slug, description, type, status, created_by) VALUES (?, 'rembuk-pemuda', ?, 'community', 'verified', ?) ON DUPLICATE KEY UPDATE name = VALUES(name), description = VALUES(description), status = 'verified'",
+          ['Rembuk Pemuda', 'Organisasi resmi pengelola portal Rembuk Pemuda.', admins[0].id],
+        );
+        console.log('Seeded official Rembuk Pemuda organization.');
+      } else {
+        console.log('Official organization skipped: sign in once with the configured bootstrap Super Admin Google account, then run the seeder again.');
+      }
+    }
+
     console.log('Seed complete: categories and tags are ready.');
   } finally {
     await closeDatabase();
