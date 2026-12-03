@@ -3,7 +3,7 @@ import { authenticate, requirePlatformRole } from '../middleware/auth.js';
 import {
   verifyOrganization, rejectOrganization,
   listDepartments, createDepartment, listAdminUsers, setAdminRole,
-  setMemberDepartments, listComments, moderateComment,
+  setMemberDepartments, listOrganizationMembers, listComments, moderateComment,
 } from '../controllers/admin-controller.js';
 import { asyncHandler } from '../utils/async-handler.js';
 
@@ -15,6 +15,7 @@ router.get('/departments', asyncHandler(listDepartments));
 router.post('/departments', asyncHandler(createDepartment));
 router.get('/users', asyncHandler(listAdminUsers));
 router.patch('/users/:id/role', asyncHandler(setAdminRole));
+router.get('/members', asyncHandler(listOrganizationMembers));
 router.patch('/members/:userId/departments', asyncHandler(setMemberDepartments));
 router.get('/comments', asyncHandler(listComments));
 router.patch('/comments/:id/moderate', asyncHandler(moderateComment));
