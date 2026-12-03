@@ -1,4 +1,4 @@
-import { DB } from 'schemakit';
+import { DB, Database } from 'schemakit';
 import { ApiError } from '../utils/api-error.js';
 
 export async function listArticles(req, res) {
@@ -12,7 +12,7 @@ export async function listArticles(req, res) {
       'articles.id', 'articles.title', 'articles.slug', 'articles.excerpt',
       'articles.cover_image_url', 'articles.published_at',
       'organizations.name as organization_name', 'organizations.slug as organization_slug',
-      'users.name as author_name', 'users.avatar_url as author_avatar_url',
+      'users.name as author_name', 'users.avatar_url as author_avatar_url', 'users.bio as author_bio',
       'departments.name as author_department',
     )
     .where('articles.status', 'published')
@@ -34,7 +34,7 @@ export async function showArticle(req, res) {
       'articles.content', 'articles.cover_image_url', 'articles.published_at',
       'organizations.name as organization_name', 'organizations.slug as organization_slug',
       'users.id as author_id', 'users.name as author_name',
-      'users.avatar_url as author_avatar_url', 'departments.name as author_department',
+      'users.avatar_url as author_avatar_url', 'users.bio as author_bio', 'departments.name as author_department',
     )
     .where('articles.slug', req.params.slug)
     .where('articles.status', 'published')
@@ -80,4 +80,23 @@ export async function listEvents(req, res) {
     .where('events.starts_at', '>=', new Date())
     .orderBy('events.starts_at', 'ASC').limit(100).get();
   res.json({ success: true, data });
+}
+
+export async function showPublicProfile(req, res) {
+  const userId = Number(req.params.id);
+  if (!Number.isSafeInteger(userId) || userId < 1) throw new ApiError(404, 'Profile not found.');
+  const users = await Database.query(
+    "SELECT id, name, avatar_url, bio, created_at FROM users WHERE id = ? AND status = 'active' LIMIT 1",
+    [userId],
+  );
+  if (!users[0]) throw new ApiError(404, 'Profile not found.');
+  const departments = await Database.query(
+    "SELECT DISTINCT o.name AS organization_name, d.name AS department_name FROM organization_members om JOIN organizations o ON o.id = om.organization_id JOIN organization_member_departments md ON md.organization_id = om.organization_id AND md.user_id = om.user_id JOIN departments d ON d.id = md.department_id WHERE om.user_id = ? AND om.status = 'active' AND o.status = 'verified' AND d.is_active = 1 ORDER BY o.name, d.name",
+    [userId],
+  );
+  const articles = await Database.query(
+    "SELECT id, title, slug, excerpt, cover_image_url, published_at FROM articles WHERE author_id = ? AND status = 'published' ORDER BY published_at DESC LIMIT 12",
+    [userId],
+  );
+  res.json({ success: true, data: { user: users[0], departments, articles } });
 }
