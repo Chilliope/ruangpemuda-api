@@ -1,40 +1,10 @@
-export async function up(Schema) {
+export async function up() {
   return [
-    Schema.create('departments', (t) => {
-      t.id();
-      t.bigInteger('organization_id').unsigned().notNullable();
-      t.string('name', 120).notNullable();
-      t.string('slug', 140).notNullable();
-      t.string('description', 500).nullable();
-      t.boolean('is_active').notNullable().default(true);
-      t.timestamps();
-      t.unique(['organization_id', 'slug']);
-      t.foreign('organization_id').references('id').on('organizations').onDelete('CASCADE').onUpdate('CASCADE');
-    }),
-    Schema.create('organization_member_departments', (t) => {
-      t.bigInteger('organization_id').unsigned().notNullable();
-      t.bigInteger('user_id').unsigned().notNullable();
-      t.bigInteger('department_id').unsigned().notNullable();
-      t.timestamps();
-      t.primary(['organization_id', 'user_id', 'department_id']);
-      t.foreign(['organization_id', 'user_id']).references(['organization_id', 'user_id']).on('organization_members').onDelete('CASCADE').onUpdate('CASCADE');
-      t.foreign('department_id').references('id').on('departments').onDelete('CASCADE').onUpdate('CASCADE');
-    }),
-    Schema.create('admin_departments', (t) => {
-      t.bigInteger('user_id').unsigned().notNullable();
-      t.bigInteger('department_id').unsigned().notNullable();
-      t.timestamps();
-      t.primary(['user_id', 'department_id']);
-      t.foreign('user_id').references('id').on('users').onDelete('CASCADE').onUpdate('CASCADE');
-      t.foreign('department_id').references('id').on('departments').onDelete('CASCADE').onUpdate('CASCADE');
-    }),
+    `CREATE TABLE departments (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, organization_id BIGINT UNSIGNED NOT NULL, name VARCHAR(120) NOT NULL, slug VARCHAR(140) NOT NULL, description VARCHAR(500) NULL, is_active TINYINT(1) NOT NULL DEFAULT 1, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, UNIQUE KEY departments_org_slug_unique (organization_id, slug), CONSTRAINT departments_organization_fk FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE ON UPDATE CASCADE)`,
+    `CREATE TABLE organization_member_departments (organization_id BIGINT UNSIGNED NOT NULL, user_id BIGINT UNSIGNED NOT NULL, department_id BIGINT UNSIGNED NOT NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, PRIMARY KEY (organization_id, user_id, department_id), CONSTRAINT member_departments_membership_fk FOREIGN KEY (organization_id, user_id) REFERENCES organization_members(organization_id, user_id) ON DELETE CASCADE ON UPDATE CASCADE, CONSTRAINT member_departments_department_fk FOREIGN KEY (department_id) REFERENCES departments(id) ON DELETE CASCADE ON UPDATE CASCADE)`,
+    `CREATE TABLE admin_departments (user_id BIGINT UNSIGNED NOT NULL, department_id BIGINT UNSIGNED NOT NULL, created_at TIMESTAMP NULL, updated_at TIMESTAMP NULL, PRIMARY KEY (user_id, department_id), CONSTRAINT admin_departments_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE, CONSTRAINT admin_departments_department_fk FOREIGN KEY (department_id) REFERENCES departments(id) ON DELETE CASCADE ON UPDATE CASCADE)`,
   ];
 }
-
-export async function down(Schema) {
-  return [
-    Schema.drop('admin_departments'),
-    Schema.drop('organization_member_departments'),
-    Schema.drop('departments'),
-  ];
+export async function down() {
+  return ['DROP TABLE IF EXISTS admin_departments', 'DROP TABLE IF EXISTS organization_member_departments', 'DROP TABLE IF EXISTS departments'];
 }
