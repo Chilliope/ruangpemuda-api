@@ -22,6 +22,7 @@ export function configurePassport() {
       clientSecret: env.google.clientSecret,
       callbackURL: env.google.callbackUrl,
       scope: ['profile', 'email'],
+      state: true,
     }, async (_accessToken, _refreshToken, profile, done) => {
       try {
         const email = String(profile.emails?.[0]?.value ?? '').trim().toLowerCase();
