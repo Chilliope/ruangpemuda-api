@@ -17,6 +17,7 @@ export const authenticate = asyncHandler(async (req, _res, next) => {
     name: user.get('name'),
     email: user.get('email'),
     avatarUrl: user.get('avatar_url') ?? null,
+    bio: user.get('bio') ?? null,
     platformRole: user.get('platform_role'),
     platform_role: user.get('platform_role'),
     status: user.get('status'),
