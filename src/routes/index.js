@@ -6,6 +6,7 @@ import articleRoutes from './article-routes.js';
 import engagementRoutes from './engagement-routes.js';
 import adminRoutes from './admin-routes.js';
 import mediaRoutes from './media-routes.js';
+import publicMediaRoutes from './public-media-routes.js';
 
 const router = Router();
 router.use('/auth', authRoutes);
@@ -14,5 +15,6 @@ router.use('/', publicRoutes);
 router.use('/', articleRoutes);
 router.use('/', engagementRoutes);
 router.use('/admin/media', mediaRoutes);
+router.use('/media', publicMediaRoutes);
 router.use('/admin', adminRoutes);
 export default router;
