@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { register,login,me } from '../controllers/auth-controller.js';
+import { authenticate } from '../middleware/auth.js';
+import { requireFields } from '../middleware/validate.js';
+import { asyncHandler } from '../utils/async-handler.js';
+const router=Router();
+router.post('/register',requireFields(['name','email','password']),asyncHandler(register));
+router.post('/login',requireFields(['email','password']),asyncHandler(login));
+router.get('/me',authenticate,asyncHandler(me));
+export default router;
