@@ -1,0 +1,2 @@
+export async function up(Schema){return [Schema.create('categories',t=>{t.id();t.string('name',100).notNullable().unique();t.string('slug',120).notNullable().unique();t.string('description',500).nullable();t.boolean('is_active').notNullable().default(true);t.timestamps();}),Schema.create('tags',t=>{t.id();t.string('name',80).notNullable().unique();t.string('slug',100).notNullable().unique();t.timestamps();})];}
+export async function down(Schema){return [Schema.drop('tags'),Schema.drop('categories')];}
