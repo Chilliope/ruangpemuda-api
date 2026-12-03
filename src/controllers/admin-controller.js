@@ -101,6 +101,30 @@ export async function setMemberDepartments(req, res) {
   res.json({ success: true, data: { user_id: userId, organization_id: organizationId, department_ids: departmentIds } });
 }
 
+
+export async function listOrganizationMembers(req, res) {
+  const organizationId = Number(req.query.organization_id);
+  if (!Number.isSafeInteger(organizationId) || organizationId < 1) throw new ApiError(422, 'organization_id is required.');
+  const rows = await Database.query(
+    'SELECT om.organization_id, om.user_id, om.role AS membership_role, om.status AS membership_status, u.name, u.email, u.avatar_url, d.id AS department_id, d.name AS department_name FROM organization_members om JOIN users u ON u.id = om.user_id LEFT JOIN organization_member_departments md ON md.organization_id = om.organization_id AND md.user_id = om.user_id LEFT JOIN departments d ON d.id = md.department_id WHERE om.organization_id = ? ORDER BY u.name, d.name',
+    [organizationId],
+  );
+  const members = new Map();
+  for (const row of rows) {
+    const key = Number(row.user_id);
+    if (!members.has(key)) {
+      members.set(key, {
+        user_id: key, organization_id: Number(row.organization_id),
+        name: row.name, email: row.email, avatar_url: row.avatar_url,
+        membership_role: row.membership_role, membership_status: row.membership_status,
+        departments: [],
+      });
+    }
+    if (row.department_id) members.get(key).departments.push({ id: Number(row.department_id), name: row.department_name });
+  }
+  res.json({ success: true, data: [...members.values()] });
+}
+
 export async function listComments(req, res) {
   const status = ['visible', 'hidden', 'pending'].includes(String(req.query.status)) ? String(req.query.status) : 'visible';
   const rows = await Database.query('SELECT c.id, c.content_type, c.content_id, c.parent_id, c.body, c.status, c.created_at, u.id AS user_id, u.name AS user_name, u.avatar_url FROM comments c JOIN users u ON u.id = c.user_id WHERE c.status = ? ORDER BY c.created_at DESC LIMIT 200', [status]);
