@@ -12,10 +12,19 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(helmet());
+const trustedOrigins = env.corsOrigin.split(',').map((origin) => origin.trim()).filter(Boolean);
 app.use(cors({
-  origin: env.corsOrigin.split(',').map((origin) => origin.trim()),
+  origin: trustedOrigins,
   credentials: true,
 }));
+app.use((req, res, next) => {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+  const origin = req.get('origin');
+  if (!origin || !trustedOrigins.includes(origin)) {
+    return res.status(403).json({ success: false, message: 'Untrusted request origin.' });
+  }
+  next();
+});
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: false, limit: '1mb' }));
 
