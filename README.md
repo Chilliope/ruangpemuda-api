@@ -50,6 +50,35 @@ Semua endpoint menggunakan prefix `/api/v1`.
 | PATCH | /admin/organizations/:id/verify | Super Admin |
 | PATCH | /admin/organizations/:id/reject | Super Admin |
 
+## Endpoint tambahan
+
+| Method | Endpoint | Akses |
+| --- | --- | --- |
+| GET | /comments/:type/:id | Publik |
+| POST | /comments/:type/:id | Login Google |
+| POST | /engagement/:type/:id/like | Login Google |
+| POST | /engagement/:type/:id/share | Login Google |
+| GET | /admin/departments?organization_id=ID | Super Admin |
+| POST | /admin/departments | Super Admin |
+| GET | /admin/users | Super Admin |
+| PATCH | /admin/users/:id/role | Super Admin |
+| PATCH | /admin/members/:userId/departments | Super Admin |
+| GET | /admin/comments | Super Admin |
+| PATCH | /admin/comments/:id/moderate | Super Admin |
+
+Content type untuk interaksi saat ini: `article`, `event`, `gallery_album`, dan `document`.
+
+## Database foundation
+
+Migration tambahan menyiapkan:
+- Identitas Google dan avatar pada akun pengguna.
+- Bidang organisasi, penugasan bidang untuk anggota, dan penugasan bidang untuk admin.
+- Komentar bertingkat, likes unik per pengguna/konten, serta pencatatan share.
+- Album galeri, item galeri, dan dokumen yang merujuk ke metadata media.
+- Kolom bidang pada artikel dan agenda untuk menampilkan label bidang pengunggah.
+
+Seeder `npm run seed` aman dijalankan berulang kali untuk kategori dan tag. Setelah akun Super Admin pertama berhasil login, jalankan seeder lagi untuk membuat organisasi resmi Rembuk Pemuda dengan status verified.
+
 ## Catatan implementasi
 - Endpoint registrasi email/password dan login password dihapus dari route publik; Google OAuth menjadi satu-satunya metode login.
 - Role platform dan status keanggotaan organisasi tetap konsep terpisah.
