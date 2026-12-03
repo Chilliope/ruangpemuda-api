@@ -66,6 +66,11 @@ Semua endpoint menggunakan prefix `/api/v1`.
 | PATCH | /admin/members/:userId/departments | Super Admin |
 | GET | /admin/comments | Super Admin |
 | PATCH | /admin/comments/:id/moderate | Super Admin |
+| GET | /admin/media/departments | Admin / Super Admin |
+| GET | /admin/media?type=image\|document | Admin / Super Admin |
+| POST | /admin/media | Admin / Super Admin |
+| DELETE | /admin/media/:id | Admin / Super Admin |
+| GET | /media?type=image\|document | Publik |
 
 Content type untuk interaksi saat ini: `article`, `event`, `gallery_album`, dan `document`.
 
@@ -76,6 +81,7 @@ Migration tambahan menyiapkan:
 - Bidang organisasi, penugasan bidang untuk anggota, dan penugasan bidang untuk admin.
 - Komentar bertingkat, likes unik per pengguna/konten, serta pencatatan share.
 - Album galeri, item galeri, dan dokumen yang merujuk ke metadata media.
+- Metadata tautan eksternal pada media: provider, jenis media, URL preview/embed, bidang, dan status publikasi.
 - Kolom bidang pada artikel dan agenda untuk menampilkan label bidang pengunggah.
 
 Seeder `npm run seed` aman dijalankan berulang kali untuk kategori dan tag. Setelah akun Super Admin pertama berhasil login, jalankan seeder lagi untuk membuat organisasi resmi Rembuk Pemuda dengan status verified.
@@ -85,6 +91,6 @@ Seeder `npm run seed` aman dijalankan berulang kali untuk kategori dan tag. Sete
 - Endpoint komentar, like, dan pencatatan share tersedia untuk pengguna yang sudah login; daftar komentar publik dapat dibaca tanpa login.
 - Super Admin dapat membuat bidang, memberi role admin kepada akun Google yang sudah terdaftar, menetapkan bidang admin, serta menetapkan bidang anggota aktif.
 - Role platform dan status keanggotaan organisasi tetap konsep terpisah.
-- Dashboard frontend sudah memiliki kerangka modul publikasi, agenda, galeri, dokumen, komentar, anggota/bidang, dan administrator. Fondasi schema, autentikasi, komentar/interaksi, dan manajemen bidang/admin sudah tersedia. CRUD penuh konten, upload storage, dan analitik dashboard masih tahap berikutnya.
+- Dashboard frontend menyediakan pustaka tautan eksternal untuk galeri dan dokumen. File tidak diunggah ke server; API menyimpan URL, provider, dan metadata. Preview mendukung gambar langsung, PDF langsung, Google Drive, serta Google Docs/Sheets/Slides selama izin embed sumber mengizinkan. Portal publik mengambil media berstatus published dari organisasi terverifikasi.
 - Seeder awal tersedia untuk kategori dan tag dan bersifat idempotent.
 - Uji migration pada database development sebelum menjalankan di production.
