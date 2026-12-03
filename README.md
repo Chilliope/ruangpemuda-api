@@ -26,7 +26,7 @@ Login hanya melalui Google:
 
 Cookie bernama `rp.sid` (dapat diubah melalui env) memakai HttpOnly, rolling expiration, dan masa berlaku default 30 hari. Request mutasi browser juga memeriksa header Origin terhadap `APP_CORS_ORIGIN`. Session disimpan di tabel MySQL `sessions` yang dibuat otomatis oleh express-mysql-session. Browser harus mengirim request dengan `credentials: 'include'`.
 
-Jika frontend dan API berada di site berbeda, atur `SESSION_COOKIE_SAME_SITE=none` dan `SESSION_COOKIE_SECURE=true`, gunakan HTTPS, dan pastikan `APP_CORS_ORIGIN` berisi origin frontend yang tepat. Untuk localhost, gunakan `lax` dan `secure=false`.
+Untuk production, paling stabil tempatkan frontend dan API pada satu site yang sama, misalnya `rembukpemuda.id` dan `api.rembukpemuda.id`; gunakan HTTPS, `SESSION_COOKIE_SECURE=true`, dan bila diperlukan `SESSION_COOKIE_DOMAIN=.rembukpemuda.id`. Jika frontend dan API benar-benar berada di site berbeda, atur `SESSION_COOKIE_SAME_SITE=none` dan `SESSION_COOKIE_SECURE=true`, tetapi browser dengan pembatasan third-party cookies dapat membatasi sesi lintas-site. Untuk localhost, gunakan `lax` dan `secure=false`.
 
 ### Bootstrap Super Admin
 Isi `BOOTSTRAP_SUPER_ADMIN_EMAIL` dengan email Google yang akan menjadi Super Admin pertama. Hanya akun Google dengan email terverifikasi yang sama yang otomatis memperoleh role `super_admin`. Akun lain selalu mulai sebagai `user`. Jangan pernah menerima role dari payload frontend.
